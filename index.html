@@ -274,6 +274,11 @@ h1 span { color: var(--accent); }
 .lib-tag-add-row input { flex: 1; padding: 5px 10px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 11px; font-family: 'DM Sans', sans-serif; }
 .lib-tag-add-row button { padding: 5px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; }
 .lib-tag-add-row button:hover { border-color: var(--accent); color: var(--accent); }
+.notes-links { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.notes-link { font-size: 12px; color: var(--accent); text-decoration: none; word-break: break-all; }
+.notes-link:hover { text-decoration: underline; }
+.pk-open-link { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--accent); text-decoration: none; }
+.pk-open-link:hover { text-decoration: underline; }
 .pk-search { width: 100%; margin-bottom: 10px; }
 .pk-label { font-size: 11px; color: var(--muted); margin: 0 0 6px; }
 .pk-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -839,6 +844,24 @@ function commitSubtype(idx, val) {
   saveState();
 }
 
+// ---- Link helpers: make any URL in notes a tappable hyperlink ----
+function extractUrls(text) {
+  return ((text || '').match(/https?:\/\/[^\s<>"']+/g) || []).map(u => u.replace(/[.,;:!?)\]]+$/, ''));
+}
+function linksHtml(text) {
+  const urls = [...new Set(extractUrls(text))];
+  if (!urls.length) return '';
+  return urls.map(u => {
+    let label = u.replace(/^https?:\/\/(www\.)?/, '');
+    if (label.length > 38) label = label.slice(0, 38) + '…';
+    return `<a class="notes-link" href="${pkEsc(u)}" target="_blank" rel="noopener">${pkEsc(label)} ↗</a>`;
+  }).join('');
+}
+function refreshLinks(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = linksHtml(text);
+}
+
 // ---- Workout picker (shared by the main slot and extra sessions) ----
 
 let pickerState = {};
@@ -914,6 +937,7 @@ function pkBlockHtml(di, ei) {
           <button class="pk-use" onclick="pkChange(${di},${E})">Change</button>
         </div>
         <div class="pk-sel-tags">${tagLine}</div>
+        ${urlMatch ? `<a class="pk-open-link" href="${pkEsc(urlMatch[0])}" target="_blank" rel="noopener">Open workout link ↗</a>` : ''}
         ${!match && !st.saveOpen ? `<button class="pk-save-link" onclick="pkToggleSave(${di},${E})">+ Save to library (needs a link)</button>` : ''}
         ${saveForm}
       </div>`;
@@ -1407,7 +1431,8 @@ function renderWeek() {
     <div class="field-block">
       <div class="field-label">Workout notes / YouTube link</div>
       <textarea class="big-textarea notes-textarea" placeholder="Paste a YouTube link, or note what you actually did (helps future suggestions)..."
-        oninput="setNotes(${i}, this.value)">${(d.notes||'').replace(/</g,'&lt;')}</textarea>
+        oninput="setNotes(${i}, this.value); refreshLinks('notes-links-${i}', this.value)">${(d.notes||'').replace(/</g,'&lt;')}</textarea>
+      <div class="notes-links" id="notes-links-${i}">${linksHtml(d.notes)}</div>
     </div>`;
 
   const extraBlocks = (d.extras || []).map((ex, idx) =>
@@ -1474,7 +1499,8 @@ function renderExtraBlock(dayIdx, extraIdx, ex, ordinal) {
     <div class="field-block">
       <div class="field-label">Notes / link</div>
       <textarea class="big-textarea notes-textarea" placeholder="Paste a link or note what you did..."
-        oninput="setExtraNotes(${dayIdx}, ${extraIdx}, this.value)">${(ex.notes || '').replace(/</g,'&lt;')}</textarea>
+        oninput="setExtraNotes(${dayIdx}, ${extraIdx}, this.value); refreshLinks('notes-links-${dayIdx}-${extraIdx}', this.value)">${(ex.notes || '').replace(/</g,'&lt;')}</textarea>
+      <div class="notes-links" id="notes-links-${dayIdx}-${extraIdx}">${linksHtml(ex.notes)}</div>
     </div>`;
 
   return `
