@@ -136,7 +136,7 @@ h1 span { color: var(--accent); }
 .day-list-row:last-child { border-bottom: none; }
 .day-list-row:hover { background: var(--bg); }
 .day-list-name { width: 40px; font-size: 13px; font-weight: 600; flex-shrink: 0; color: var(--text); }
-.day-list-badges { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+.day-list-badges { display: flex; gap: 4px; flex-wrap: wrap; flex: 0 1 auto; min-width: 0; }
 .extra-session-block { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--bg); }
 .extra-session-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .extra-session-header .field-label { margin-bottom: 0; }
@@ -156,7 +156,7 @@ h1 span { color: var(--accent); }
 .day-list-badge.class { background: var(--class-light); color: var(--class); border-color: transparent; }
 .day-list-badge.rest { background: var(--border); color: var(--muted); border-color: transparent; }
 .day-list-badge.mobility { background: var(--mobility-light); color: var(--mobility); border-color: transparent; }
-.day-list-detail { font-size: 12px; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-list-detail { font-size: 12px; color: var(--muted); flex: 1 1 0; min-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-list-knee { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--left); background: var(--left-light); padding: 2px 6px; border-radius: 4px; }
 .day-list-done { color: var(--left); font-size: 15px; flex-shrink: 0; }
 .day-list-chevron { color: var(--muted); font-size: 14px; flex-shrink: 0; }
@@ -223,6 +223,34 @@ h1 span { color: var(--accent); }
 .directory-link { display: block; font-size: 12px; color: var(--accent); margin-top: 4px; word-break: break-all; text-decoration: none; }
 .directory-link:hover { text-decoration: underline; }
 .lib-view-toggle .type-btn.active { background: var(--left); border-color: var(--left); color: white; }
+.lib-filterbar { margin-bottom: 12px; }
+.lib-toolbar { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.lib-group-toggle { display: inline-flex; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+.lib-group-toggle button { padding: 6px 14px; border: none; background: var(--surface); color: var(--muted); font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+.lib-group-toggle button.active { background: var(--text); color: white; }
+.lib-clear { font-size: 12px; color: var(--accent); text-decoration: none; }
+.lib-chip-on { background: var(--accent) !important; border-color: var(--accent) !important; color: white !important; }
+.lib-chip-n { opacity: 0.6; font-size: 10px; margin-left: 2px; }
+.lib-count { font-size: 12px; color: var(--muted); margin: 4px 2px 8px; }
+.lib-group { padding-top: 14px; padding-bottom: 6px; }
+.lib-group-n { font-weight: 400; color: var(--muted); margin-left: 4px; }
+.lib-row { border-bottom: 1px solid var(--border); }
+.lib-row:last-child { border-bottom: none; }
+.lib-row-head { display: flex; align-items: center; gap: 10px; padding: 11px 0; cursor: pointer; }
+.lib-type-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: var(--muted); }
+.lib-type-dot.strength { background: var(--accent); }
+.lib-type-dot.cardio { background: var(--cardio); }
+.lib-type-dot.mobility { background: var(--mobility); }
+.lib-row-main { flex: 1; min-width: 0; }
+.lib-row-name { font-size: 14px; font-weight: 600; }
+.lib-row-tags { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.lib-row-chev { color: var(--muted); font-size: 12px; }
+.lib-row-body { padding: 0 0 14px 19px; }
+.lib-row-actions { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.lib-open-btn { padding: 6px 14px; border-radius: 10px; background: var(--accent); color: white; font-size: 12px; text-decoration: none; }
+.lib-del-btn { padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; }
+.lib-del-btn:hover { color: var(--class); border-color: var(--class); }
+.lib-row-link { font-size: 11px; color: var(--muted); word-break: break-all; }
 .lib-card {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -265,6 +293,7 @@ h1 span { color: var(--accent); }
 }
 .type-btn[data-type="strength"].active { background: var(--accent); border-color: var(--accent); color: white; }
 .type-btn[data-type="cardio"].active { background: var(--cardio); border-color: var(--cardio); color: white; }
+.type-btn[data-type="mobility"].active { background: var(--mobility); border-color: var(--mobility); color: white; }
 .type-btn[data-type="class"].active { background: var(--class); border-color: var(--class); color: white; }
 .type-btn[data-type="knee"].active { background: var(--left); border-color: var(--left); color: white; }
 .type-btn[data-type="rest"].active { background: var(--muted); border-color: var(--muted); color: white; }
@@ -415,11 +444,6 @@ h1 span { color: var(--accent); }
     <h1 style="font-size:20px;">Workout <span>Library</span></h1>
     <div class="subtitle">Save a workout once with its video link — reuse it as a one-tap option on any day.</div>
   </header>
-
-  <div class="lib-view-toggle" style="max-width:640px;margin:0 auto 16px;display:flex;gap:8px;">
-    <button class="type-btn" id="lib-view-edit-btn" onclick="setLibraryViewMode('edit')">Edit</button>
-    <button class="type-btn" id="lib-view-list-btn" onclick="setLibraryViewMode('list')">List view</button>
-  </div>
 
   <div id="library-content"></div>
 
@@ -879,6 +903,37 @@ function saveExtraToLibrary(dayIdx, extraIdx) {
   renderWeek();
 }
 
+// ---- Weekly counting: one credit per category per day ----
+
+// Which weekly-target category (strength / cardio) a single session counts toward.
+function sessionCategory(s) {
+  if (!s || !s.type) return null;
+  if (s.type === 'strength' || (s.type === 'class' && s.classCategory === 'strength')) return 'strength';
+  if (s.type === 'cardio' || (s.type === 'class' && s.classCategory === 'cardio')) return 'cardio';
+  return null;
+}
+
+// Set of categories a day earns credit for. Several strength sessions in one
+// day still count once; strength + cardio the same day counts both.
+function dayCategorySet(d, includeMain) {
+  const set = new Set();
+  if (includeMain !== false) {
+    const c = sessionCategory(d);
+    if (c) set.add(c);
+  }
+  (d.extras || []).forEach(ex => {
+    const c = sessionCategory(ex);
+    if (c) set.add(c);
+  });
+  return set;
+}
+
+function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
 function toggleDone(idx) {
   weekState.days[idx].done = !weekState.days[idx].done;
   saveState();
@@ -905,16 +960,12 @@ function randomizeWeek() {
   const openIdxs = [];
 
   days.forEach((d, i) => {
-    if (d.done || lockedTypes.includes(d.type)) {
-      if (d.type === 'strength' || (d.type === 'class' && d.classCategory === 'strength')) fixedCount.strength++;
-      if (d.type === 'cardio' || (d.type === 'class' && d.classCategory === 'cardio')) fixedCount.cardio++;
-    } else {
-      openIdxs.push(i);
-    }
-    (d.extras || []).forEach(ex => {
-      if (ex.type === 'strength' || (ex.type === 'class' && ex.classCategory === 'strength')) fixedCount.strength++;
-      if (ex.type === 'cardio' || (ex.type === 'class' && ex.classCategory === 'cardio')) fixedCount.cardio++;
-    });
+    const locked = d.done || lockedTypes.includes(d.type);
+    if (!locked) openIdxs.push(i);
+    // locked days count all their sessions; open days will have their main
+    // slot overwritten, so only their extra sessions count. Each day counts
+    // at most once per category.
+    dayCategorySet(d, locked).forEach(c => fixedCount[c]++);
   });
 
   const needStrength = Math.max(0, targets.strength - fixedCount.strength);
@@ -962,16 +1013,12 @@ function autofillWeek() {
   const openIdxs = [];
 
   days.forEach((d, i) => {
-    if (d.done || lockedTypes.includes(d.type)) {
-      if (d.type === 'strength' || (d.type === 'class' && d.classCategory === 'strength')) fixedCount.strength++;
-      if (d.type === 'cardio' || (d.type === 'class' && d.classCategory === 'cardio')) fixedCount.cardio++;
-    } else {
-      openIdxs.push(i);
-    }
-    (d.extras || []).forEach(ex => {
-      if (ex.type === 'strength' || (ex.type === 'class' && ex.classCategory === 'strength')) fixedCount.strength++;
-      if (ex.type === 'cardio' || (ex.type === 'class' && ex.classCategory === 'cardio')) fixedCount.cardio++;
-    });
+    const locked = d.done || lockedTypes.includes(d.type);
+    if (!locked) openIdxs.push(i);
+    // locked days count all their sessions; open days will have their main
+    // slot overwritten, so only their extra sessions count. Each day counts
+    // at most once per category.
+    dayCategorySet(d, locked).forEach(c => fixedCount[c]++);
   });
 
   let needStrength = Math.max(0, targets.strength - fixedCount.strength);
@@ -1008,19 +1055,17 @@ function renderSummary() {
   const days = weekState.days;
   const counts = { strength: 0, cardio: 0, mobility: 0, class: 0 };
   let kneeCount = 0;
+  // Class and mobility chips count sessions; strength and cardio count
+  // days (one credit per category per day, via dayCategorySet).
   const tallySession = (s) => {
     if (!s.type) return;
-    if (s.type === 'class') {
-      counts.class++;
-      if (s.classCategory === 'strength') counts.strength++;
-      if (s.classCategory === 'cardio') counts.cardio++;
-    } else if (counts.hasOwnProperty(s.type)) {
-      counts[s.type]++;
-    }
+    if (s.type === 'class') counts.class++;
+    else if (s.type === 'mobility') counts.mobility++;
   };
   days.forEach(d => {
     tallySession(d);
     (d.extras || []).forEach(tallySession);
+    dayCategorySet(d).forEach(c => counts[c]++);
     if (d.knee) kneeCount++;
   });
   const t = weekState.targets;
@@ -1132,9 +1177,8 @@ function renderWeek() {
         oninput="setNotes(${i}, this.value)">${(d.notes||'').replace(/</g,'&lt;')}</textarea>
     </div>`;
 
-  const ordinalLabels = ['2nd', '3rd', '4th', '5th'];
   const extraBlocks = (d.extras || []).map((ex, idx) =>
-    renderExtraBlock(i, idx, ex, ordinalLabels[idx] || (idx + 2) + 'th')
+    renderExtraBlock(i, idx, ex, ordinal(idx + 2))
   ).join('');
 
   grid.innerHTML = `
@@ -1156,7 +1200,7 @@ function renderWeek() {
     ${notesField}
     ${extraBlocks}
 
-    <button class="save-lib-btn add-session-btn" onclick="addExtraSession(${i})">+ Add another workout today (2-a-day)</button>
+    <button class="save-lib-btn add-session-btn" onclick="addExtraSession(${i})">+ Add another workout today</button>
 
     <button class="done-toggle-btn${d.done ? ' active' : ''}" onclick="toggleDone(${i})">
       ${d.done ? '✓ Done' : 'Mark as done'}
@@ -1221,106 +1265,201 @@ function renderExtraBlock(dayIdx, extraIdx, ex, ordinal) {
   `;
 }
 
-function libEntryCard(type, e) {
-  const linkHtml = e.link
-    ? `<a class="lib-link" href="${e.link.replace(/"/g,'&quot;')}" target="_blank" rel="noopener">${e.link.length > 42 ? e.link.slice(0, 42) + '…' : e.link}</a>`
-    : `<span class="lib-link lib-link-empty">no link saved</span>`;
-  const tagsHtml = (e.tags || []).map(t => `
-    <span class="lib-tag-pill">${t.replace(/</g,'&lt;')}<span class="lib-tag-remove" onclick="removeTagFromEntry('${type}','${e.id}','${t.replace(/'/g,"\\'")}')">&times;</span></span>
-  `).join('');
-  return `
-    <div class="lib-card">
-      <div class="lib-card-top">
-        <div class="lib-name">${e.name.replace(/</g,'&lt;')}</div>
-        <button class="lib-delete" onclick="if(confirm('Remove this workout from your library?')) deleteLibraryEntry('${type}','${e.id}')">&times;</button>
-      </div>
-      ${linkHtml}
-      ${e.notes ? `<div class="lib-notes">${e.notes.replace(/</g,'&lt;')}</div>` : ''}
-      <div class="lib-tags">${tagsHtml}</div>
-      <div class="lib-tag-add-row">
-        <input type="text" id="tag-input-${type}-${e.id}" placeholder="Add a tag (e.g. 30 min)"
-          onkeydown="if(event.key==='Enter'){event.preventDefault();submitTagForm('${type}','${e.id}');}">
-        <button onclick="submitTagForm('${type}','${e.id}')">Add</button>
-      </div>
-    </div>
-  `;
+const LIB_TYPES = [['strength','Strength'],['cardio','Cardio'],['mobility','Mobility']];
+let libQuery = '';
+let libTypeFilter = 'all';
+let libTagFilter = [];
+let libGroup = 'list';
+let libOpen = new Set();
+let libAddOpen = false;
+let libAddType = 'strength';
+
+const esc = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function libAllEntries() {
+  const out = [];
+  LIB_TYPES.forEach(([t]) => (library[t] || []).forEach(e => { if (e.link) out.push({type: t, e}); }));
+  return out;
 }
 
-let libraryViewMode = 'edit';
+function libFilteredEntries() {
+  const q = libQuery.trim().toLowerCase();
+  return libAllEntries().filter(({type, e}) => {
+    if (libTypeFilter !== 'all' && type !== libTypeFilter) return false;
+    const tags = (e.tags || []).map(t => t.toLowerCase());
+    if (!libTagFilter.every(t => tags.includes(t.toLowerCase()))) return false;
+    if (q) {
+      const hay = (e.name + ' ' + (e.notes || '') + ' ' + tags.join(' ')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
 
-function setLibraryViewMode(mode) {
-  libraryViewMode = mode;
+function libTagPool() {
+  const counts = {};
+  libAllEntries().filter(({type}) => libTypeFilter === 'all' || type === libTypeFilter)
+    .forEach(({e}) => (e.tags || []).forEach(t => { const k = t.toLowerCase(); counts[k] = counts[k] || {label: t, n: 0}; counts[k].n++; }));
+  return Object.values(counts).sort((a, b) => a.label.localeCompare(b.label));
+}
+
+function setLibType(t) {
+  libTypeFilter = t;
+  const pool = libTagPool().map(x => x.label.toLowerCase());
+  libTagFilter = libTagFilter.filter(x => pool.includes(x.toLowerCase()));
+  renderLibrary();
+}
+function toggleLibTag(tag) {
+  const i = libTagFilter.findIndex(t => t.toLowerCase() === tag.toLowerCase());
+  if (i >= 0) libTagFilter.splice(i, 1); else libTagFilter.push(tag);
+  renderLibrary();
+}
+function clearLibFilters() { libQuery = ''; libTypeFilter = 'all'; libTagFilter = []; renderLibrary(); }
+function setLibGroup(g) { libGroup = g; renderLibrary(); }
+function onLibSearch(v) { libQuery = v; renderLibraryResults(); }
+function toggleLibOpen(id) {
+  if (libOpen.has(id)) libOpen.delete(id); else libOpen.add(id);
+  renderLibraryResults();
+}
+function toggleLibAdd() { libAddOpen = !libAddOpen; renderLibrary(); }
+function setLibAddType(t) { libAddType = t; renderLibrary(); }
+
+function renameLibraryEntry(type, id, name) {
+  const e = findLibraryEntry(type, id);
+  const n = (name || '').trim();
+  if (!e || !n || n === e.name) return;
+  e.name = n;
+  saveLibrary();
   renderLibrary();
 }
 
-function directorySectionHtml(type, title) {
-  const entries = library[type].filter(e => e.link);
+function libRowHtml({type, e}) {
+  const open = libOpen.has(e.id);
+  const tags = e.tags || [];
+  const tagLine = tags.length ? `<div class="lib-row-tags">${tags.map(esc).join(' · ')}</div>` : '';
+  let body = '';
+  if (open) {
+    const pills = tags.map(t => `<span class="lib-tag-pill">${esc(t)}<span class="lib-tag-remove" data-tag="${esc(t)}" onclick="removeTagFromEntry('${type}','${e.id}',this.dataset.tag)">&times;</span></span>`).join('');
+    body = `
+      <div class="lib-row-body">
+        <div class="lib-row-actions">
+          <a class="lib-open-btn" href="${esc(e.link)}" target="_blank" rel="noopener">Open link</a>
+          <button class="lib-del-btn" onclick="if(confirm('Remove this workout from your library?')) deleteLibraryEntry('${type}','${e.id}')">Delete</button>
+        </div>
+        <input class="class-input lib-rename" style="width:100%;margin-bottom:8px;" type="text" value="${esc(e.name)}" placeholder="Workout name"
+          onblur="renameLibraryEntry('${type}','${e.id}',this.value)"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
+        <div class="lib-row-link">${esc(e.link.length > 60 ? e.link.slice(0, 60) + '…' : e.link)}</div>
+        ${e.notes ? `<div class="lib-notes">${esc(e.notes)}</div>` : ''}
+        <div class="lib-tags">${pills}</div>
+        <div class="lib-tag-add-row">
+          <input type="text" id="tag-input-${type}-${e.id}" placeholder="Add a tag (e.g. 30 min)"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();submitTagForm('${type}','${e.id}');}">
+          <button onclick="submitTagForm('${type}','${e.id}')">Add</button>
+        </div>
+      </div>`;
+  }
   return `
-    <div class="card">
-      <div class="card-label">${title}</div>
-      ${entries.length ? `<div class="directory-list">${entries.map(e => directoryRow(e)).join('')}</div>` : '<div class="empty-state" style="padding:16px 0;">Nothing saved yet.</div>'}
-    </div>
-  `;
-}
-
-function directoryRow(e) {
-  const tagsHtml = (e.tags || []).length
-    ? `<div class="directory-tags">${e.tags.map(t => t.replace(/</g,'&lt;')).join(' · ')}</div>`
-    : '';
-  const shortLink = e.link.length > 50 ? e.link.slice(0, 50) + '…' : e.link;
-  return `
-    <div class="directory-row">
-      <div class="directory-name">${e.name.replace(/</g,'&lt;')}</div>
-      ${tagsHtml}
-      <a class="directory-link" href="${e.link.replace(/"/g,'&quot;')}" target="_blank" rel="noopener">${shortLink}</a>
-    </div>
-  `;
-}
-
-function librarySectionHtml(type, title) {
-  const entries = library[type].filter(e => e.link);
-  return `
-    <div class="card">
-      <div class="card-label">${title}</div>
-      ${entries.length ? entries.map(e => libEntryCard(type, e)).join('') : '<div class="empty-state" style="padding:16px 0;">Nothing saved yet.</div>'}
-      <div class="lib-add-form">
-        <input class="class-input" style="width:100%;margin-bottom:6px;" id="lib-name-${type}" placeholder="Name (e.g. Legs Day)">
-        <input class="class-input" style="width:100%;margin-bottom:6px;" id="lib-link-${type}" placeholder="YouTube / Peloton link (required)">
-        <textarea class="big-textarea" style="min-height:60px;margin-bottom:6px;" id="lib-notes-${type}" placeholder="Notes (optional)"></textarea>
-        <input class="class-input" style="width:100%;margin-bottom:6px;" id="lib-tags-${type}" placeholder="Tags, comma separated (e.g. 30 min, pregnancy)">
-        <button class="autofill-btn" style="width:100%;" onclick="submitLibraryForm('${type}')">+ Add to library</button>
+    <div class="lib-row${open ? ' open' : ''}">
+      <div class="lib-row-head" onclick="toggleLibOpen('${e.id}')">
+        <span class="lib-type-dot ${type}"></span>
+        <div class="lib-row-main">
+          <div class="lib-row-name">${esc(e.name)}</div>
+          ${tagLine}
+        </div>
+        <span class="lib-row-chev">${open ? '▾' : '▸'}</span>
       </div>
-    </div>
-  `;
+      ${body}
+    </div>`;
 }
 
-function submitLibraryForm(type) {
-  const name = document.getElementById('lib-name-' + type).value;
-  const link = document.getElementById('lib-link-' + type).value;
-  const notes = document.getElementById('lib-notes-' + type).value;
-  const tagsRaw = document.getElementById('lib-tags-' + type).value;
+function libResultsHtml() {
+  const items = libFilteredEntries();
+  const total = libAllEntries().length;
+  const count = `<div class="lib-count">${items.length === total ? total + ' workouts' : items.length + ' of ' + total + ' workouts'}</div>`;
+  if (!items.length) {
+    return count + `<div class="empty-state" style="padding:24px 0;">Nothing matches. <a href="#" onclick="clearLibFilters();return false;" style="color:var(--accent);">Clear filters</a></div>`;
+  }
+  if (libGroup === 'tag') {
+    const groups = {};
+    const labels = {};
+    const untagged = [];
+    items.forEach(it => {
+      const tags = it.e.tags || [];
+      if (!tags.length) untagged.push(it);
+      tags.forEach(t => { const k = t.toLowerCase(); labels[k] = labels[k] || t; (groups[k] = groups[k] || []).push(it); });
+    });
+    const keys = Object.keys(groups).sort();
+    let html = count;
+    keys.forEach(k => {
+      html += `<div class="card lib-group"><div class="card-label">${esc(labels[k])} <span class="lib-group-n">${groups[k].length}</span></div>${groups[k].map(libRowHtml).join('')}</div>`;
+    });
+    if (untagged.length) html += `<div class="card lib-group"><div class="card-label">No tags <span class="lib-group-n">${untagged.length}</span></div>${untagged.map(libRowHtml).join('')}</div>`;
+    return html;
+  }
+  return count + `<div class="card lib-group">${items.map(libRowHtml).join('')}</div>`;
+}
+
+function renderLibraryResults() {
+  const el = document.getElementById('lib-results');
+  if (el) el.innerHTML = libResultsHtml();
+}
+
+function libAddFormHtml() {
+  if (!libAddOpen) return `<button class="autofill-btn" style="width:100%;" onclick="toggleLibAdd()">+ Add a workout</button>`;
+  return `
+    <div class="card">
+      <div class="card-label">Add a workout</div>
+      <div class="type-row" style="margin-bottom:10px;">
+        ${LIB_TYPES.map(([t, l]) => `<button class="type-btn${libAddType === t ? ' active' : ''}" data-type="${t}" onclick="setLibAddType('${t}')">${l}</button>`).join('')}
+      </div>
+      <input class="class-input" style="width:100%;margin-bottom:6px;" id="lib-name-add" placeholder="Name (e.g. Legs Day)">
+      <input class="class-input" style="width:100%;margin-bottom:6px;" id="lib-link-add" placeholder="YouTube / Peloton link (required)">
+      <textarea class="big-textarea" style="min-height:60px;margin-bottom:6px;" id="lib-notes-add" placeholder="Notes (optional)"></textarea>
+      <input class="class-input" style="width:100%;margin-bottom:6px;" id="lib-tags-add" placeholder="Tags, comma separated (e.g. 30 min, pregnancy)">
+      <div style="display:flex;gap:8px;">
+        <button class="autofill-btn" style="flex:1;" onclick="submitLibraryForm()">Save to library</button>
+        <button class="chip-btn" onclick="toggleLibAdd()">Cancel</button>
+      </div>
+    </div>`;
+}
+
+function submitLibraryForm() {
+  const name = document.getElementById('lib-name-add').value;
+  const link = document.getElementById('lib-link-add').value;
+  const notes = document.getElementById('lib-notes-add').value;
+  const tagsRaw = document.getElementById('lib-tags-add').value;
   if (!name || !name.trim() || !link || !link.trim()) return;
   const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
-  addLibraryEntry(type, name, link, notes, tags);
+  addLibraryEntry(libAddType, name, link, notes, tags);
+  libAddOpen = false;
   renderLibrary();
 }
 
 function renderLibrary() {
-  document.getElementById('lib-view-edit-btn').classList.toggle('active', libraryViewMode === 'edit');
-  document.getElementById('lib-view-list-btn').classList.toggle('active', libraryViewMode === 'list');
-
-  if (libraryViewMode === 'list') {
-    document.getElementById('library-content').innerHTML =
-      directorySectionHtml('strength', 'Strength') +
-      directorySectionHtml('cardio', 'Cardio') +
-      directorySectionHtml('mobility', 'Mobility');
-    return;
-  }
-
-  document.getElementById('library-content').innerHTML =
-    librarySectionHtml('strength', 'Strength') +
-    librarySectionHtml('cardio', 'Cardio') +
-    librarySectionHtml('mobility', 'Mobility');
+  const typeChips = [['all','All']].concat(LIB_TYPES).map(([t, l]) =>
+    `<button class="type-btn${libTypeFilter === t ? ' active' : ''}" ${t !== 'all' ? `data-type="${t}"` : ''} onclick="setLibType('${t}')">${l}</button>`).join('');
+  const tagChips = libTagPool().map(({label, n}) => {
+    const on = libTagFilter.some(t => t.toLowerCase() === label.toLowerCase());
+    return `<button class="chip-btn${on ? ' lib-chip-on' : ''}" data-tag="${esc(label)}" onclick="toggleLibTag(this.dataset.tag)">${esc(label)} <span class="lib-chip-n">${n}</span></button>`;
+  }).join('');
+  const active = libQuery || libTypeFilter !== 'all' || libTagFilter.length;
+  document.getElementById('library-content').innerHTML = `
+    <div class="lib-filterbar">
+      <input class="class-input lib-search" style="width:100%;" type="search" placeholder="Search workouts, notes, tags" value="${esc(libQuery)}" oninput="onLibSearch(this.value)">
+      <div class="type-row" style="margin-top:10px;">${typeChips}</div>
+      ${tagChips ? `<div class="chip-row" style="margin-top:10px;">${tagChips}</div>` : ''}
+      <div class="lib-toolbar">
+        <div class="lib-group-toggle">
+          <button class="${libGroup === 'list' ? 'active' : ''}" onclick="setLibGroup('list')">List</button>
+          <button class="${libGroup === 'tag' ? 'active' : ''}" onclick="setLibGroup('tag')">By tag</button>
+        </div>
+        ${active ? `<a href="#" class="lib-clear" onclick="clearLibFilters();return false;">Clear filters</a>` : ''}
+      </div>
+    </div>
+    <div id="lib-results">${libResultsHtml()}</div>
+    <div style="margin-top:14px;">${libAddFormHtml()}</div>
+  `;
 }
 
 function switchTab(name) {
