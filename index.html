@@ -274,6 +274,37 @@ h1 span { color: var(--accent); }
 .lib-tag-add-row input { flex: 1; padding: 5px 10px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 11px; font-family: 'DM Sans', sans-serif; }
 .lib-tag-add-row button { padding: 5px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; }
 .lib-tag-add-row button:hover { border-color: var(--accent); color: var(--accent); }
+.pk-search { width: 100%; margin-bottom: 10px; }
+.pk-label { font-size: 11px; color: var(--muted); margin: 0 0 6px; }
+.pk-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-chip { padding: 5px 11px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.pk-chip.on { background: var(--accent); border-color: var(--accent); color: white; }
+.pk-count-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin: 2px 0; }
+.pk-count-row a { color: var(--accent); text-decoration: none; }
+.pk-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.pk-row:last-child { border-bottom: none; }
+.pk-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+.pk-dot-typed { background: var(--muted); }
+.pk-row-main { flex: 1; min-width: 0; }
+.pk-row-name { font-size: 14px; font-weight: 600; }
+.pk-row-tags { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pk-use { padding: 6px 14px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; flex: 0 0 auto; font-family: 'DM Sans', sans-serif; }
+.pk-use:hover { border-color: var(--accent); color: var(--accent); }
+.pk-empty { font-size: 13px; color: var(--muted); padding: 14px 0 6px; }
+.pk-surprise { width: 100%; margin-top: 10px; padding: 8px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.pk-surprise:hover { border-color: var(--accent); color: var(--accent); }
+.pk-own { border-top: 1px dashed var(--border); margin-top: 12px; padding-top: 12px; }
+.pk-own-btn { width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.pk-own-form { margin-top: 10px; }
+.pk-check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0 8px; }
+.pk-err { font-size: 12px; color: var(--class); min-height: 16px; margin-bottom: 4px; }
+.pk-selected { background: var(--left-light); border: 1.5px solid var(--left); border-radius: 12px; padding: 10px 12px; }
+.pk-sel-top { display: flex; gap: 8px; align-items: center; }
+.pk-sel-name { flex: 1; min-width: 0; font-weight: 600; background: transparent; }
+.pk-sel-tags { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.pk-badge { background: #F3E6D3; color: var(--warn); padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+.pk-save-link { background: none; border: none; color: var(--accent); font-size: 12px; cursor: pointer; padding: 8px 0 0; font-family: 'DM Sans', sans-serif; }
+.pk-save-form { margin-top: 10px; }
 .tag-filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .tag-filter-chip { padding: 5px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; white-space: nowrap; }
 .tag-filter-chip.active { background: var(--left); border-color: var(--left); color: white; }
@@ -677,12 +708,14 @@ function onTargetChange() {
 
 function openDay(idx) {
   openDayIndex = idx;
+  pickerState = {};
   dayTagFilter.clear();
   renderWeek();
 }
 
 function closeDay() {
   openDayIndex = null;
+  pickerState = {};
   dayTagFilter.clear();
   renderWeek();
 }
@@ -726,6 +759,7 @@ function setDayType(idx, type) {
   }
   d.type = newType;
   dayTagFilter.clear();
+  delete pickerState[pkKey(idx, null)];
   saveState();
   renderWeek();
 }
@@ -805,6 +839,220 @@ function commitSubtype(idx, val) {
   saveState();
 }
 
+// ---- Workout picker (shared by the main slot and extra sessions) ----
+
+let pickerState = {};
+const pkKey = (di, ei) => di + ':' + (ei == null ? 'm' : ei);
+function pkGet(di, ei) {
+  const k = pkKey(di, ei);
+  return pickerState[k] || (pickerState[k] = { q: '', time: null, tags: [], ownOpen: false, saveOpen: false, err: '' });
+}
+function pkSlot(di, ei) { const d = weekState.days[di]; return ei == null ? d : d.extras[ei]; }
+const PK_DUR_RE = /^\s*\d+\s*min/i;
+const pkEsc = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pkSame = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+
+function pkPool(di, ei) { return (library[pkSlot(di, ei).type] || []).filter(e => e.link); }
+
+function pkFiltered(di, ei) {
+  const st = pkGet(di, ei);
+  const q = st.q.trim().toLowerCase();
+  return pkPool(di, ei).filter(e => {
+    const tags = e.tags || [];
+    if (st.time && !tags.some(t => pkSame(t, st.time))) return false;
+    if (!st.tags.every(x => tags.some(t => pkSame(t, x)))) return false;
+    if (q && !(e.name + ' ' + (e.notes || '') + ' ' + tags.join(' ')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function pkResultsHtml(di, ei) {
+  const st = pkGet(di, ei);
+  const pool = pkPool(di, ei);
+  const f = pkFiltered(di, ei);
+  const filtersOn = st.q || st.time || st.tags.length;
+  const header = `<div class="pk-count-row"><span>${f.length} of ${pool.length} workouts</span>${filtersOn ? `<a href="#" onclick="pkClear(${di},${ei == null ? 'null' : ei});return false;">Clear filters</a>` : ''}</div>`;
+  const rows = f.length ? f.map(e => `
+    <div class="pk-row">
+      <span class="pk-dot"></span>
+      <div class="pk-row-main"><div class="pk-row-name">${pkEsc(e.name)}</div>${(e.tags || []).length ? `<div class="pk-row-tags">${e.tags.map(pkEsc).join(' · ')}</div>` : ''}</div>
+      <button class="pk-use" onclick="pkPick(${di},${ei == null ? 'null' : ei},'${e.id}')">Use</button>
+    </div>`).join('') : `<div class="pk-empty">Nothing in your library matches.</div>`;
+  const asTyped = st.q.trim() ? `
+    <div class="pk-row pk-row-typed">
+      <span class="pk-dot pk-dot-typed"></span>
+      <div class="pk-row-main"><div class="pk-row-name">Use "${pkEsc(st.q.trim())}" as typed</div><div class="pk-row-tags">One-off, not saved to library</div></div>
+      <button class="pk-use" onclick="pkAsTyped(${di},${ei == null ? 'null' : ei})">Use</button>
+    </div>` : '';
+  return header + rows + asTyped;
+}
+
+function pkBlockHtml(di, ei) {
+  const slot = pkSlot(di, ei);
+  const E = ei == null ? 'null' : ei;
+  const st = pkGet(di, ei);
+  const key = pkKey(di, ei);
+
+  if (slot.subtype && slot.subtype.trim()) {
+    const match = pkPool(di, ei).find(e => pkSame(e.name, slot.subtype.trim()));
+    const tagLine = match
+      ? ((match.tags || []).length ? match.tags.map(pkEsc).join(' · ') : 'From your library')
+      : '<span class="pk-badge">one-off</span>';
+    const urlMatch = (slot.notes || '').match(/https?:\/\/\S+/);
+    const saveForm = (!match && st.saveOpen) ? `
+      <div class="pk-save-form">
+        <input class="class-input" style="width:100%;margin-bottom:6px;" type="url" id="pk-sl-${key}" placeholder="YouTube / Peloton link (required)" value="${pkEsc(urlMatch ? urlMatch[0] : '')}">
+        <input class="class-input" style="width:100%;margin-bottom:6px;" type="text" id="pk-st-${key}" placeholder="Tags, comma separated (e.g. 30 min, pregnancy)">
+        <div class="pk-err" id="pk-se-${key}">${pkEsc(st.err)}</div>
+        <button class="autofill-btn" style="width:100%;" onclick="pkSaveSelected(${di},${E})">Save to library</button>
+      </div>` : '';
+    return `
+      <div class="pk-selected">
+        <div class="pk-sel-top">
+          <input class="class-input pk-sel-name" type="text" value="${pkEsc(slot.subtype)}" aria-label="Workout name"
+            onblur="pkRename(${di},${E},this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
+          <button class="pk-use" onclick="pkChange(${di},${E})">Change</button>
+        </div>
+        <div class="pk-sel-tags">${tagLine}</div>
+        ${!match && !st.saveOpen ? `<button class="pk-save-link" onclick="pkToggleSave(${di},${E})">+ Save to library (needs a link)</button>` : ''}
+        ${saveForm}
+      </div>`;
+  }
+
+  const pool = pkPool(di, ei);
+  const times = [...new Map(pool.flatMap(e => e.tags || []).filter(t => PK_DUR_RE.test(t)).map(t => [t.toLowerCase(), t])).values()]
+    .sort((a, b) => parseInt(a) - parseInt(b));
+  const others = [...new Map(pool.flatMap(e => e.tags || []).filter(t => !PK_DUR_RE.test(t)).map(t => [t.toLowerCase(), t])).values()]
+    .sort((a, b) => a.localeCompare(b));
+  const chip = (t, on, fn) => `<button class="pk-chip${on ? ' on' : ''}" data-tag="${pkEsc(t)}" aria-pressed="${on}" onclick="${fn}(${di},${E},this.dataset.tag)">${pkEsc(t)}</button>`;
+  const own = st.ownOpen ? `
+    <div class="pk-own-form">
+      <input class="class-input" style="width:100%;margin-bottom:8px;" type="text" id="pk-on-${key}" placeholder="What are you doing? (e.g. Hike with Catherine)" value="${pkEsc(st.q.trim())}">
+      <label class="pk-check"><input type="checkbox" id="pk-osv-${key}" onchange="document.getElementById('pk-oopts-${key}').style.display=this.checked?'block':'none'"> Also save to my library</label>
+      <div id="pk-oopts-${key}" style="display:none;">
+        <input class="class-input" style="width:100%;margin-bottom:6px;" type="url" id="pk-ol-${key}" placeholder="YouTube / Peloton link (required)">
+        <input class="class-input" style="width:100%;margin-bottom:6px;" type="text" id="pk-ot-${key}" placeholder="Tags, comma separated (e.g. 30 min, pregnancy)">
+      </div>
+      <div class="pk-err" id="pk-oe-${key}">${pkEsc(st.err)}</div>
+      <button class="autofill-btn" style="width:100%;" onclick="pkOwnUse(${di},${E})">Use this workout</button>
+    </div>` : '';
+
+  return `
+    <div class="pk">
+      <input class="class-input pk-search" type="search" id="pk-q-${key}" placeholder="Search workouts, notes, tags" value="${pkEsc(st.q)}"
+        aria-label="Search workouts" oninput="pkSearch(${di},${E},this.value)">
+      ${times.length ? `<div class="pk-label">Time today</div><div class="pk-chips">${times.map(t => chip(t, st.time && pkSame(st.time, t), 'pkToggleTime')).join('')}</div>` : ''}
+      ${others.length ? `<div class="pk-label">Other tags</div><div class="pk-chips">${others.map(t => chip(t, st.tags.some(x => pkSame(x, t)), 'pkToggleTag')).join('')}</div>` : ''}
+      <div id="pk-res-${key}">${pkResultsHtml(di, ei)}</div>
+      <button class="pk-surprise" onclick="pkSurprise(${di},${E})">✦ Surprise me from these results</button>
+      <div class="pk-own">
+        <button class="pk-own-btn" onclick="pkToggleOwn(${di},${E})">${st.ownOpen ? '− Hide' : '+ Type your own workout'}</button>
+        ${own}
+      </div>
+    </div>`;
+}
+
+function pkRefreshResults(di, ei) {
+  const el = document.getElementById('pk-res-' + pkKey(di, ei));
+  if (el) el.innerHTML = pkResultsHtml(di, ei);
+}
+function pkSearch(di, ei, v) { pkGet(di, ei).q = v; pkRefreshResults(di, ei); }
+function pkToggleTime(di, ei, t) { const st = pkGet(di, ei); st.time = (st.time && pkSame(st.time, t)) ? null : t; renderWeek(); }
+function pkToggleTag(di, ei, t) {
+  const st = pkGet(di, ei);
+  const i = st.tags.findIndex(x => pkSame(x, t));
+  if (i >= 0) st.tags.splice(i, 1); else st.tags.push(t);
+  renderWeek();
+}
+function pkClear(di, ei) { const st = pkGet(di, ei); st.q = ''; st.time = null; st.tags = []; renderWeek(); }
+function pkToggleOwn(di, ei) { const st = pkGet(di, ei); st.ownOpen = !st.ownOpen; st.err = ''; renderWeek(); }
+function pkToggleSave(di, ei) { const st = pkGet(di, ei); st.saveOpen = true; st.err = ''; renderWeek(); }
+
+function pkApply(di, ei, name, link, notes) {
+  const slot = pkSlot(di, ei);
+  slot.subtype = name;
+  if (link !== undefined) {
+    if (!slot.notes || !slot.notes.trim() || slot.notesAuto) {
+      slot.notes = [link, notes].filter(Boolean).join('\n');
+      slot.notesAuto = true;
+    }
+  } else if (slot.notesAuto) {
+    slot.notes = '';
+    slot.notesAuto = false;
+  }
+  delete pickerState[pkKey(di, ei)];
+  saveState();
+  renderWeek();
+}
+function pkPick(di, ei, id) {
+  const e = findLibraryEntry(pkSlot(di, ei).type, id);
+  if (e) pkApply(di, ei, e.name, e.link, e.notes);
+}
+function pkAsTyped(di, ei) {
+  const name = pkGet(di, ei).q.trim();
+  if (name) pkApply(di, ei, name, undefined);
+}
+function pkChange(di, ei) {
+  const slot = pkSlot(di, ei);
+  slot.subtype = '';
+  if (slot.notesAuto) { slot.notes = ''; slot.notesAuto = false; }
+  delete pickerState[pkKey(di, ei)];
+  saveState();
+  renderWeek();
+}
+function pkRename(di, ei, val) {
+  const slot = pkSlot(di, ei);
+  const n = (val || '').trim();
+  if (!n || n === slot.subtype) return;
+  slot.subtype = n;
+  saveState();
+  renderWeek();
+}
+function pkSurprise(di, ei) {
+  const f = pkFiltered(di, ei);
+  if (!f.length) return;
+  const used = new Set();
+  weekState.days.forEach(d => {
+    if (d.subtype) used.add(d.subtype.toLowerCase());
+    (d.extras || []).forEach(x => { if (x.subtype) used.add(x.subtype.toLowerCase()); });
+  });
+  const fresh = f.filter(e => !used.has(e.name.toLowerCase()));
+  const list = fresh.length ? fresh : f;
+  const e = list[Math.floor(Math.random() * list.length)];
+  pkApply(di, ei, e.name, e.link, e.notes);
+}
+function pkOwnUse(di, ei) {
+  const key = pkKey(di, ei);
+  const st = pkGet(di, ei);
+  const name = (document.getElementById('pk-on-' + key).value || '').trim();
+  const save = document.getElementById('pk-osv-' + key).checked;
+  const link = (document.getElementById('pk-ol-' + key).value || '').trim();
+  const tags = (document.getElementById('pk-ot-' + key).value || '').split(',').map(t => t.trim()).filter(Boolean);
+  const showErr = msg => { st.err = msg; const el = document.getElementById('pk-oe-' + key); if (el) el.textContent = msg; };
+  if (!name) return showErr('Enter a workout name first.');
+  if (save && !link) return showErr('A link is required to save to your library.');
+  if (save) addLibraryEntry(pkSlot(di, ei).type, name, link, '', tags);
+  pkApply(di, ei, name, save ? link : undefined);
+}
+function pkSaveSelected(di, ei) {
+  const key = pkKey(di, ei);
+  const st = pkGet(di, ei);
+  const slot = pkSlot(di, ei);
+  const link = (document.getElementById('pk-sl-' + key).value || '').trim();
+  const tags = (document.getElementById('pk-st-' + key).value || '').split(',').map(t => t.trim()).filter(Boolean);
+  if (!link) {
+    st.err = 'A link is required to save to your library.';
+    const el = document.getElementById('pk-se-' + key);
+    if (el) el.textContent = st.err;
+    return;
+  }
+  addLibraryEntry(slot.type, slot.subtype, link, '', tags);
+  if (!slot.notes || !slot.notes.trim()) { slot.notes = link; slot.notesAuto = true; }
+  delete pickerState[key];
+  saveState();
+  renderWeek();
+}
+
 // ---- Extra sessions (2-a-days: a second/third workout on the same day) ----
 
 function addExtraSession(dayIdx) {
@@ -816,12 +1064,14 @@ function addExtraSession(dayIdx) {
 }
 
 function removeExtraSession(dayIdx, extraIdx) {
+  pickerState = {};
   weekState.days[dayIdx].extras.splice(extraIdx, 1);
   saveState();
   renderWeek();
 }
 
 function setExtraType(dayIdx, extraIdx, type) {
+  delete pickerState[pkKey(dayIdx, extraIdx)];
   const ex = weekState.days[dayIdx].extras[extraIdx];
   const newType = ex.type === type ? null : type;
   if (newType !== ex.type) {
@@ -1146,27 +1396,10 @@ function renderWeek() {
 
   let subtypeField = '';
   if (d.type === 'strength' || d.type === 'cardio' || d.type === 'mobility') {
-    const pool = library[d.type].filter(e => e.link);
-    const allTags = [...new Set(pool.flatMap(e => e.tags || []))];
-    const filteredPool = dayTagFilter.size === 0
-      ? pool
-      : pool.filter(e => [...dayTagFilter].every(t => (e.tags || []).includes(t)));
-    const tagFilterHtml = allTags.length ? `
-      <div class="tag-filter-row">
-        ${allTags.map(t => `<button class="tag-filter-chip${dayTagFilter.has(t) ? ' active' : ''}" onclick="toggleDayTagFilter('${t.replace(/'/g,"\\'")}')">${t.replace(/</g,'&lt;')}</button>`).join('')}
-      </div>` : '';
     subtypeField = `
     <div class="field-block">
       <div class="field-label">What kind of ${TYPE_LABELS[d.type].toLowerCase()}?</div>
-      ${tagFilterHtml}
-      <div class="chip-row">
-        ${filteredPool.map(e => `<button class="chip-btn" onclick="pickLibraryEntry(${i}, '${d.type}', '${e.id}')">${e.name.replace(/</g,'&lt;')}${e.link ? ' 🔗' : ''}</button>`).join('')}
-        ${filteredPool.length === 0 ? '<span class="no-match-note">No saved workouts match all selected tags.</span>' : ''}
-        <button class="chip-btn" onclick="suggestSubtype(${i})" title="Surprise me">✦ surprise me</button>
-      </div>
-      <textarea class="big-textarea" placeholder="Type or describe the workout..."
-        oninput="setSubtype(${i}, this.value)" onblur="commitSubtype(${i}, this.value)">${(d.subtype||'').replace(/</g,'&lt;')}</textarea>
-      <button class="save-lib-btn" onclick="saveCurrentToLibrary(${i})">+ Save as reusable workout</button>
+      ${pkBlockHtml(i, null)}
     </div>`;
   }
 
@@ -1230,17 +1463,10 @@ function renderExtraBlock(dayIdx, extraIdx, ex, ordinal) {
 
   let subtypeField = '';
   if (ex.type === 'strength' || ex.type === 'cardio' || ex.type === 'mobility') {
-    const pool = library[ex.type].filter(e => e.link);
     subtypeField = `
     <div class="field-block">
       <div class="field-label">What kind of ${TYPE_LABELS[ex.type].toLowerCase()}?</div>
-      <div class="chip-row">
-        ${pool.map(e => `<button class="chip-btn" onclick="pickExtraLibraryEntry(${dayIdx}, ${extraIdx}, '${ex.type}', '${e.id}')">${e.name.replace(/</g,'&lt;')}${e.link ? ' 🔗' : ''}</button>`).join('')}
-        <button class="chip-btn" onclick="suggestExtraSubtype(${dayIdx}, ${extraIdx})" title="Surprise me">✦ surprise me</button>
-      </div>
-      <textarea class="big-textarea" placeholder="Type or describe the workout..."
-        oninput="setExtraSubtype(${dayIdx}, ${extraIdx}, this.value)" onblur="commitExtraSubtype(${dayIdx}, ${extraIdx}, this.value)">${(ex.subtype || '').replace(/</g,'&lt;')}</textarea>
-      <button class="save-lib-btn" onclick="saveExtraToLibrary(${dayIdx}, ${extraIdx})">+ Save as reusable workout</button>
+      ${pkBlockHtml(dayIdx, extraIdx)}
     </div>`;
   }
 
